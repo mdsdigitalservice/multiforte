@@ -21,6 +21,8 @@ URL: https://multiforte.pages.dev/
 
 ## Domínio e indexação
 
-O endereço `pages.dev` é a versão publicada para revisão. O domínio `www.multiforteseguranca.com.br` ainda não foi conectado a este projeto Pages. O `noindex` permanece ativo para evitar indexar a versão de revisão enquanto o domínio original continua atendendo pelo WordPress.
+O domínio `www.multiforteseguranca.com.br` já serve este projeto Pages (confirmado em 18/12/2026: a navegação em abas e o WhatsApp novo aparecem no domínio após cada push na `main`). O endereço `pages.dev` continua disponível como espelho.
 
-Na troca definitiva do domínio, ativar a indexação e atualizar `src/data/migration.json` após a conferência final. Não alterar registros de e-mail durante a migração de DNS.
+Indexação: não há `noindex` global. `public/_headers` não define `X-Robots-Tag` e `BaseLayout.astro` só emite `noindex` quando a página pede (por exemplo `/outubro/`). O `robots.txt` permite tudo e aponta para o sitemap do domínio. O `canonical` de cada página aponta para o domínio oficial, o que evita conflito com o `pages.dev`.
+
+Nunca alterar registros de e-mail ao mexer no DNS.
