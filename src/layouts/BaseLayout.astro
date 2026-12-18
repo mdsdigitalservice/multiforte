@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { site } from '../data/site';
 import CookieConsent from '../components/CookieConsent.astro';
 import SiteMotion from '../components/SiteMotion.astro';
+import SmoothScroll from '../components/SmoothScroll.astro';
 import consentBootstrap from '../scripts/consent-bootstrap.js?raw';
 interface Props {
   title: string;
@@ -117,6 +118,7 @@ const businessSchema = {
     <slot />
     <CookieConsent />
     <SiteMotion />
+    <SmoothScroll />
     <script is:inline>
       document.addEventListener('click', function(event) {
         var link = event.target instanceof Element ? event.target.closest('a[href]') : null;

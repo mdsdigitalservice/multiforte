@@ -1,0 +1,35 @@
+<style is:global>
+  html.lenis, html.lenis body { height:auto; }
+  .lenis.lenis-smooth { scroll-behavior:auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior:contain; }
+  .lenis.lenis-stopped { overflow:clip; }
+</style>
+<script>
+  // Scroll suave só no desktop com mouse e sem "reduzir movimento".
+  // No celular a rolagem nativa é mantida e a biblioteca nem é baixada.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = window.matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)');
+  let lenis: import('lenis').default | null = null;
+  let frame = 0;
+
+  async function start() {
+    if (lenis || reduced.matches || !desktop.matches) return;
+    const { default: Lenis } = await import('lenis');
+    if (lenis || reduced.matches || !desktop.matches) return;
+    document.querySelectorAll('#cookie-banner, #cookie-preferences').forEach(el => el.setAttribute('data-lenis-prevent', ''));
+    lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, anchors: true }); // respeita o scroll-padding-top do CSS (altura do cabeçalho)
+    const raf = (time: number) => { lenis?.raf(time); frame = requestAnimationFrame(raf); };
+    frame = requestAnimationFrame(raf);
+  }
+  function stop() {
+    cancelAnimationFrame(frame);
+    lenis?.destroy();
+    lenis = null;
+  }
+  const sync = () => (reduced.matches || !desktop.matches ? stop() : start());
+  reduced.addEventListener('change', sync);
+  desktop.addEventListener('change', sync);
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', event => { if (event.persisted) start(); });
+  start();
+</script>
