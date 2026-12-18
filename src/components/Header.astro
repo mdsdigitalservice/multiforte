@@ -3,6 +3,14 @@ import { site, type NavLink } from '../data/site';
 import data from '../data/wordpress.json';
 interface Props { links: NavLink[] }
 const { links } = Astro.props;
+const icons: Record<string, string> = {
+  '/#servicos': '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  '/#clientes': '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.500 2 5.500 5"/><path d="M16 5.500a3 3 0 010 5.500"/><path d="M17.500 14.200c2 .600 3 2.300 3 4.800"/>',
+  '/#quem-somos': '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.500v.010"/>',
+  '/#portfolio': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2"/><path d="M3 13h18"/>',
+  '/#contato': '<path d="M21 12a8 8 0 01-11.600 7.100L4 20l1-4.600A8 8 0 1121 12z"/><path d="M8.500 11h7"/><path d="M8.500 14h4"/>',
+};
+const fallbackIcon = '<circle cx="12" cy="12" r="9"/>';
 ---
 <header class="site-header">
   <div class="header-bar">
@@ -11,41 +19,46 @@ const { links } = Astro.props;
       {links.map(link => <a href={link.href}>{link.label}</a>)}
       <a href={data.footer.cta.href} class="button header-contact">{data.footer.cta.label}<span aria-hidden="true">↗</span></a>
     </nav>
-    <details class="header-menu">
-      <summary aria-label="Abrir menu de navegação" aria-controls="header-navigation" aria-expanded="false">
-        <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
-      </summary>
-      <nav id="header-navigation" aria-label="Principal">
-        {links.map(link => <a href={link.href}>{link.label}</a>)}
-        <a href={data.footer.cta.href} class="button header-contact">{data.footer.cta.label}<span aria-hidden="true">↗</span></a>
-      </nav>
-    </details>
   </div>
 </header>
 <div class="site-header-space" aria-hidden="true"></div>
+<nav class="app-tabbar" aria-label="Principal">
+  {links.map(link => (
+    <a href={link.href} data-tab={link.href.split('#')[1]}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[link.href] ?? fallbackIcon} />
+      <span>{link.label}</span>
+    </a>
+  ))}
+</nav>
 <style>
   .site-header { position:fixed; inset:0 0 auto; z-index:50; color:white; background:rgba(5,5,5,.86); -webkit-backdrop-filter:blur(20px) saturate(140%); backdrop-filter:blur(20px) saturate(140%); }
   .header-bar { width:100%; max-width:1280px; height:clamp(80px,20vw,112px); margin-inline:auto; padding-inline:clamp(12px,2.5vw,32px); display:flex; align-items:center; justify-content:space-between; gap:24px; }
-  .header-logo { display:block; width:clamp(210px,57vw,340px); max-width:calc(100% - 74px); flex-shrink:0; }
+  .header-bar { justify-content:center; }
+  .header-logo { display:block; width:clamp(210px,57vw,340px); max-width:100%; flex-shrink:0; }
   .header-logo img { display:block; width:100%; height:auto; }
-  summary { display:flex; align-items:center; justify-content:center; width:52px; height:52px; list-style:none; border:0; border-radius:var(--radius-control); color:white; }
-  summary::-webkit-details-marker { display:none; }
-  summary::marker { content:""; }
-  summary:hover { background:rgba(255,255,255,.08); }
-  .menu-icon { display:flex; width:26px; flex-direction:column; gap:5px; }
-  .menu-icon span { display:block; width:100%; height:3px; border-radius:4px; background:currentColor; transition:transform .2s,opacity .2s; }
-  details[open] .menu-icon span:nth-child(1) { transform:translateY(8px) rotate(45deg); }
-  details[open] .menu-icon span:nth-child(2) { opacity:0; }
-  details[open] .menu-icon span:nth-child(3) { transform:translateY(-8px) rotate(-45deg); }
-  nav { position:absolute; inset:100% 0 auto; display:flex; flex-direction:column; gap:4px; max-height:calc(100dvh - clamp(80px,20vw,112px)); overflow-y:auto; padding:16px max(24px,calc((100vw - 1216px)/2)) 28px; background:rgba(5,5,5,.94); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border-top:1px solid rgba(255,255,255,.12); }
-  nav a:not(.button) { padding:14px 12px; border-radius:var(--radius-control); font-family:"Montserrat",Arial,sans-serif; font-size:1rem; font-weight:600; color:white; text-decoration:none; }
-  nav a:not(.button):hover { background:rgba(255,255,255,.08); }
-  .header-contact { align-self:flex-start; gap:16px; margin-top:12px; }
   .site-header-space { height:clamp(80px,20vw,112px); }
+  .desktop-navigation .header-contact { gap:16px; margin-top:12px; }
+  .app-tabbar { --tabbar-h:64px; position:fixed; z-index:60; inset:auto 0 0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); height:calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left)); background:rgba(5,5,5,.92); -webkit-backdrop-filter:blur(20px) saturate(140%); backdrop-filter:blur(20px) saturate(140%); border-top:1px solid rgba(255,255,255,.12); }
+  .app-tabbar a { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; color:rgba(255,255,255,.68); text-decoration:none; font-family:"Montserrat",Arial,sans-serif; font-size:.625rem; font-weight:600; letter-spacing:.01em; -webkit-tap-highlight-color:transparent; transition:color .2s,transform .15s; }
+  .app-tabbar a svg { width:24px; height:24px; }
+  .app-tabbar a span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .app-tabbar a:active { transform:scale(.94); }
+  .app-tabbar a[aria-current="true"] { color:#fff; }
+  .app-tabbar a[aria-current="true"] svg { color:#E30613; }
+  .app-tabbar a[aria-current="true"]::before { content:""; position:absolute; top:0; width:28px; height:3px; border-radius:0 0 4px 4px; background:#E30613; }
+  .app-tabbar a:focus-visible { outline:2px solid #fff; outline-offset:-4px; border-radius:12px; }
+  :global(body:has(.app-tabbar)) { --tabbar-total:calc(64px + env(safe-area-inset-bottom)); }
+  @media(max-width:1023px) {
+    :global(body:has(.app-tabbar) .site-footer) { padding-bottom:var(--tabbar-total); }
+    :global(body:has(.app-tabbar) .cookie-banner) { bottom:calc(var(--tabbar-total) + 12px) !important; max-height:calc(100dvh - var(--tabbar-total) - 24px) !important; }
+    :global(body:has(.app-tabbar) .cookie-fallback) { bottom:calc(var(--tabbar-total) + 12px) !important; }
+  }
+
   .desktop-navigation { display:none; }
   @media(min-width:1024px) {
+    .header-bar { justify-content:space-between; }
     .header-logo { width:240px; }
-    .header-menu { display:none; }
+    .app-tabbar { display:none; }
     .desktop-navigation { position:static; inset:auto; display:flex; flex-direction:row; align-items:center; gap:6px; max-height:none; overflow:visible; padding:0; background:transparent; border:0; -webkit-backdrop-filter:none; backdrop-filter:none; }
     .desktop-navigation a { white-space:nowrap; }
     .desktop-navigation a:not(.button) { padding:12px 10px; font-size:.85rem; }
@@ -54,22 +67,25 @@ const { links } = Astro.props;
   :global(html) { scroll-padding-top:calc(clamp(80px,20vw,112px) + 16px); }
 </style>
 <script>
-  document.querySelectorAll<HTMLDetailsElement>('.header-menu').forEach(menu => {
-    const summary = menu.querySelector('summary')!;
-    const sync = () => {
-      summary.setAttribute('aria-expanded', String(menu.open));
-      summary.setAttribute('aria-label', menu.open ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+  const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('.app-tabbar a[data-tab]'));
+  const targets = tabs
+    .map(tab => ({ tab, el: document.getElementById(tab.dataset.tab || '') }))
+    .filter((item): item is { tab: HTMLAnchorElement; el: HTMLElement } => !!item.el);
+  if (targets.length) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const line = innerHeight * 0.4;
+      let current: HTMLAnchorElement | null = null;
+      for (const { tab, el } of targets) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= line && rect.bottom > line) current = tab;
+      }
+      tabs.forEach(tab => tab === current ? tab.setAttribute('aria-current', 'true') : tab.removeAttribute('aria-current'));
     };
-    menu.addEventListener('toggle', sync);
-    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; sync(); }));
-    menu.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { menu.open = false; sync(); summary.focus(); }
-    });
-    document.addEventListener('click', event => {
-      if (menu.open && !menu.contains(event.target as Node)) { menu.open = false; sync(); }
-    });
-    document.addEventListener('focusin', event => {
-      if (menu.open && !menu.contains(event.target as Node)) { menu.open = false; sync(); }
-    });
-  });
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll, { passive: true });
+    update();
+  }
 </script>
